@@ -1,0 +1,2 @@
+prefect[server]==3.7.6
+requests>=2.31,<3
