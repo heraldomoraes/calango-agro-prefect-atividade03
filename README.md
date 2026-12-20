@@ -81,7 +81,7 @@ docker compose -f docker-compose.yml exec prefect-worker sh -c "find /data -maxd
 
 ## Evidências
 
-O arquivo `evidencias.pdf` registra o que está pronto no repositório e a lista de capturas que precisam ser geradas após subir o ambiente. Não há prints de execução real nesta entrega: a chave OpenWeatherMap não foi fornecida e os serviços ainda precisam ser iniciados no Docker do usuário. Não use capturas simuladas como evidência de execução real.
+O arquivo `EVIDENCIAS.md` registra o que está pronto no repositório e a lista de capturas que precisam ser geradas após subir o ambiente. Não há prints de execução real nesta entrega: a chave OpenWeatherMap não foi fornecida e os serviços ainda precisam ser iniciados no Docker do usuário. Não use capturas simuladas como evidência de execução real.
 
 ## Referências técnicas
 
