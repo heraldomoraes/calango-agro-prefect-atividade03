@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: prefect
+      POSTGRES_USER: prefect
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copie .env.example para .env e defina POSTGRES_PASSWORD}
+    volumes:
+      - prefect-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prefect -d prefect"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  prefect-server:
+    build: .
+    command: ["prefect", "server", "start", "--host", "0.0.0.0"]
+    environment:
+      PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://prefect:${POSTGRES_PASSWORD}@postgres:5432/prefect
+      PREFECT_SERVER_API_HOST: 0.0.0.0
+      PREFECT_UI_URL: http://localhost:4200
+    ports:
+      - "4200:4200"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4200/api/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  prefect-init:
+    build: .
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: >-
+      prefect work-pool inspect calango-pool >/dev/null 2>&1
+      || prefect work-pool create calango-pool --type process
+    restart: "no"
+
+  prefect-worker:
+    build: .
+    command: ["prefect", "worker", "start", "--pool", "calango-pool", "--type", "process"]
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      CALANGO_DATA_DIR: /data
+      TZ: America/Sao_Paulo
+    volumes:
+      - calango-audit:/data
+    depends_on:
+      prefect-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  prefect-db:
+  calango-audit:
