@@ -1,0 +1,39 @@
+name: calango-agro
+prefect-version: 3.7.6
+
+pull:
+  - prefect.deployments.steps.set_working_directory:
+      directory: /opt/calango
+
+deployments:
+  - name: coleta-clima-diaria
+    entrypoint: flows/coleta_clima.py:coleta_clima
+    work_pool:
+      name: calango-pool
+      work_queue_name: default
+    schedule:
+      cron: "0 6 * * *"
+      timezone: America/Sao_Paulo
+      day_or: true
+    concurrency_limit: 1
+    tags:
+      - calango-agro
+      - coleta
+
+  - name: indenizacao-apos-coleta
+    entrypoint: flows/indenizacao.py:calcular_indenizacoes
+    work_pool:
+      name: calango-pool
+      work_queue_name: default
+    tags:
+      - calango-agro
+      - indenizacao
+    triggers:
+      - enabled: true
+        match:
+          prefect.resource.id: prefect.flow-run.*
+        match_related:
+          - prefect.resource.name: coleta-clima-diaria
+            prefect.resource.role: deployment
+        expect:
+          - prefect.flow-run.Completed
