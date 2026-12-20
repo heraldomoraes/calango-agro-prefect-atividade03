@@ -18,4 +18,4 @@ As capturas das telas do Prefect e os registros de execução ainda precisam ser
 - Deployments e automação configurados no Prefect.
 - Execução da coleta e execução de indenizações acionada após a coleta concluída.
 - Execução de falha controlada, sem acionamento de indenização.
-- Arquivos de auditoria e checksums gerados no volume compartilhado.
+- Arquivos de auditoria e somas de verificação SHA-256 geradas no volume compartilhado.
